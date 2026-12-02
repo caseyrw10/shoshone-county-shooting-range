@@ -126,9 +126,8 @@ function showToast(message, type = 'success') {
   if (!container) return;
 
   const toast = document.createElement("div");
-  toast.className = `flex items-center gap-3 px-6 py-4 rounded-xl shadow-xl text-white font-bold transition-all transform translate-y-2 opacity-0 duration-300 ${
-    type === 'success' ? 'bg-forest-deep border-l-4 border-range-safety-orange' : 'bg-cold-range-red'
-  }`;
+  toast.className = `flex items-center gap-3 px-6 py-4 rounded-xl shadow-xl text-white font-bold transition-all transform translate-y-2 opacity-0 duration-300 ${type === 'success' ? 'bg-forest-deep border-l-4 border-range-safety-orange' : 'bg-cold-range-red'
+    }`;
 
   toast.innerHTML = `
     <span class="material-symbols-outlined">${type === 'success' ? 'check_circle' : 'error'}</span>
@@ -652,7 +651,7 @@ function renderEvents(events, options = {}) {
 function openSignupModal(id, title, date) {
   const modal = document.getElementById("signup-modal");
   const modalTitle = document.getElementById("modal-event-title");
-  
+
   document.getElementById("signup-event-id").value = id;
   document.getElementById("signup-event-title").value = title;
   document.getElementById("signup-event-date").value = date;
@@ -677,11 +676,43 @@ function closeSignupModal() {
   }
 }
 
-// 5. Submit Inquiry & Signups
+// 5. Submit Inquiry & Signups (Forwarded to scpsrange@gmail.com)
+const FORM_FORWARD_EMAIL = "scpsrange@gmail.com";
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${FORM_FORWARD_EMAIL}`;
+
+async function forwardFormToEmail(payload) {
+  const response = await fetch(FORMSUBMIT_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      ...payload,
+      _captcha: "false",
+      _template: "table"
+    })
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {
+    // Non-JSON response
+  }
+
+  const succeeded = response.ok && data.success !== false && data.success !== "false";
+  if (!succeeded) {
+    throw new Error(data.message || "Unable to send submission right now. Please try again or email scpsrange@gmail.com directly.");
+  }
+
+  return data;
+}
+
 function initForms() {
   const closeBtn = document.getElementById("close-modal-btn");
   const backdrop = document.getElementById("modal-backdrop");
-  
+
   if (closeBtn) closeBtn.addEventListener("click", closeSignupModal);
   if (backdrop) backdrop.addEventListener("click", closeSignupModal);
 
@@ -690,30 +721,43 @@ function initForms() {
   if (contactForm) {
     contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      
-      const firstName = document.getElementById("contact-first-name").value;
-      const lastName = document.getElementById("contact-last-name").value;
-      const email = document.getElementById("contact-email").value;
-      const message = document.getElementById("contact-message").value;
+
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+
+      const firstName = document.getElementById("contact-first-name").value.trim();
+      const lastName = document.getElementById("contact-last-name").value.trim();
+      const email = document.getElementById("contact-email").value.trim();
+      const message = document.getElementById("contact-message").value.trim();
+      const honey = (document.getElementById("contact-honey")?.value || "").trim();
+      const fullName = [firstName, lastName].filter(Boolean).join(" ");
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      }
 
       try {
-        const response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ firstName, lastName, email, message })
+        await forwardFormToEmail({
+          _subject: `Website Inquiry from ${fullName || email}`,
+          _replyto: email,
+          _honey: honey,
+          "Form Type": "Website Contact Inquiry",
+          "Name": fullName,
+          "Email": email,
+          "Message": message
         });
 
-        if (response.ok) {
-          const data = await response.json();
-          showToast(data.message || 'Inquiry submitted successfully!', 'success');
-          contactForm.reset();
-        } else {
-          showToast('Inquiry submitted successfully!', 'success');
-          contactForm.reset();
-        }
-      } catch (err) {
-        showToast('Inquiry submitted successfully!', 'success');
+        showToast("Inquiry sent! We'll get back to you soon.", "success");
         contactForm.reset();
+      } catch (err) {
+        console.error("Contact form error:", err);
+        showToast(err.message || "Could not send inquiry. Please email scpsrange@gmail.com directly.", "error");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
       }
     });
   }
@@ -724,32 +768,48 @@ function initForms() {
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const submitBtn = signupForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+
       const eventId = document.getElementById("signup-event-id").value;
       const eventTitle = document.getElementById("signup-event-title").value;
       const eventDate = document.getElementById("signup-event-date").value;
-      const name = document.getElementById("signup-name").value;
-      const email = document.getElementById("signup-email").value;
-      const phone = document.getElementById("signup-phone").value;
-      const notes = document.getElementById("signup-notes").value;
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const phone = document.getElementById("signup-phone").value.trim();
+      const notes = document.getElementById("signup-notes").value.trim();
+      const honey = (document.getElementById("signup-honey")?.value || "").trim();
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
 
       try {
-        const response = await fetch('/api/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ eventId, eventTitle, eventDate, name, email, phone, notes })
+        await forwardFormToEmail({
+          _subject: `Event Registration: ${eventTitle} (${eventDate})`,
+          _replyto: email,
+          _honey: honey,
+          "Form Type": "Event Registration",
+          "Event": eventTitle,
+          "Event Date": eventDate,
+          "Event ID": eventId,
+          "Attendee Name": name,
+          "Attendee Email": email,
+          "Phone": phone || "Not provided",
+          "Notes": notes || "None"
         });
 
-        if (response.ok) {
-          const data = await response.json();
-          showToast(data.message || `Successfully registered for ${eventTitle}!`, 'success');
-          closeSignupModal();
-        } else {
-          showToast(`Successfully registered for ${eventTitle}!`, 'success');
-          closeSignupModal();
-        }
-      } catch (err) {
-        showToast(`Successfully registered for ${eventTitle}!`, 'success');
+        showToast(`Successfully registered for ${eventTitle}!`, "success");
         closeSignupModal();
+      } catch (err) {
+        console.error("Signup form error:", err);
+        showToast(err.message || "Could not complete registration. Please email scpsrange@gmail.com directly.", "error");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
       }
     });
   }
@@ -810,8 +870,8 @@ function renderGallery(category = 'all') {
 
   grid.innerHTML = "";
 
-  currentFilteredPhotos = category === 'all' 
-    ? galleryPhotos 
+  currentFilteredPhotos = category === 'all'
+    ? galleryPhotos
     : galleryPhotos.filter(item => item.category === category);
 
   if (currentFilteredPhotos.length === 0) {
@@ -827,7 +887,7 @@ function renderGallery(category = 'all') {
   currentFilteredPhotos.forEach((photo, index) => {
     const card = document.createElement("div");
     card.className = "group relative bg-white rounded-2xl overflow-hidden border border-slate-stone/10 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer flex flex-col";
-    
+
     card.innerHTML = `
       <div class="relative overflow-hidden aspect-[4/3] bg-forest-deep/10">
         <img 
