@@ -3,36 +3,8 @@
   "source": "google-calendar-ics",
   "calendarId": "scpsrange@gmail.com",
   "timeZone": "America/Los_Angeles",
-  "monthLabel": "December 2026",
+  "monthLabel": "January 2027",
   "events": [
-    {
-      "id": "4kflrof2aum0c5eqei1devqg9s@google.com-2026-12-02T18:00",
-      "summary": "Monthly General Meeting",
-      "description": "",
-      "location": "Clubhouse on site",
-      "status": "confirmed",
-      "htmlLink": "https://calendar.google.com/calendar/embed?src=scpsrange%40gmail.com&ctz=America%2FLos_Angeles",
-      "start": {
-        "dateTime": "2026-12-03T02:00:00.000Z"
-      },
-      "end": {
-        "dateTime": "2026-12-03T03:00:00.000Z"
-      }
-    },
-    {
-      "id": "m33kfpj759pkq9q208olukeuk4@google.com",
-      "summary": "Osburn Gun Show",
-      "description": "",
-      "location": "",
-      "status": "confirmed",
-      "htmlLink": "https://calendar.google.com/calendar/embed?src=scpsrange%40gmail.com&ctz=America%2FLos_Angeles",
-      "start": {
-        "dateTime": "2026-12-12T18:00:00.000Z"
-      },
-      "end": {
-        "dateTime": "2026-12-13T03:00:00.000Z"
-      }
-    },
     {
       "id": "4kflrof2aum0c5eqei1devqg9s@google.com-2027-01-06T18:00",
       "summary": "Monthly General Meeting",
@@ -74,7 +46,21 @@
       "end": {
         "dateTime": "2027-03-04T03:00:00.000Z"
       }
+    },
+    {
+      "id": "4kflrof2aum0c5eqei1devqg9s@google.com-2027-04-07T18:00",
+      "summary": "Monthly General Meeting",
+      "description": "",
+      "location": "Clubhouse on site",
+      "status": "confirmed",
+      "htmlLink": "https://calendar.google.com/calendar/embed?src=scpsrange%40gmail.com&ctz=America%2FLos_Angeles",
+      "start": {
+        "dateTime": "2027-04-08T01:00:00.000Z"
+      },
+      "end": {
+        "dateTime": "2027-04-08T02:00:00.000Z"
+      }
     }
   ],
-  "syncedAt": "2027-01-01T01:34:44.737Z"
+  "syncedAt": "2027-01-01T09:36:47.811Z"
 }
